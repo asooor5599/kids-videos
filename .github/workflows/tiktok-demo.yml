@@ -1,0 +1,36 @@
+name: tiktok-demo
+run-name: tiktok review demo
+on:
+  workflow_dispatch:
+    inputs:
+      test_url: { description: 'رابط mp4 للتجربة', required: true }
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "/.github", sparse-checkout-cone-mode: false }
+      - name: Tools
+        run: |
+          pip3 install --quiet playwright 2>/dev/null || pip3 install --quiet --break-system-packages playwright
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji >/dev/null || true
+      - name: Record
+        env:
+          PANEL_PW: ${{ secrets.PANEL_PW }}
+          TEST_URL: ${{ inputs.test_url }}
+          USE_CHROME: '1'
+        run: python3 .github/scripts/demo_record.py
+      - name: Publish
+        run: |
+          set -e
+          f=$(ls demo/*.webm | head -1)
+          mkdir -p review
+          ffmpeg -y -loglevel error -i "$f" -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -movflags +faststart review/tiktok-review-demo.mp4
+          ls -la review
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git sparse-checkout disable || true
+          git add review/tiktok-review-demo.mp4; git commit -qm "review demo"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 4; done
