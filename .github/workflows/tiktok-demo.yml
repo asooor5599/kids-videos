@@ -16,6 +16,7 @@ jobs:
       - name: Tools
         run: |
           pip3 install --quiet playwright 2>/dev/null || pip3 install --quiet --break-system-packages playwright
+          python3 -m playwright install ffmpeg
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
           sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji >/dev/null || true
       - name: Record
