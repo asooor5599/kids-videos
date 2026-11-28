@@ -47,6 +47,7 @@ with sync_playwright() as p:
 
     cap(page, 'Step 2: "Connect TikTok account" opens TikTok\'s official authorization page (Login Kit)', 3)
     page.evaluate("window.open = (u) => { location.href = u; }")
+    print('URL:', page.url, '| TEXT:', page.evaluate('document.body ? document.body.innerText.slice(0, 400) : document.documentElement.outerHTML.slice(0, 400)'), flush=True)
     print('connect visible:', page.is_visible('#connect'), page.evaluate("(() => { const b = document.getElementById('connect').getBoundingClientRect(); return [b.x, b.y, b.width, b.height, document.getElementById('connect').className]; })()"), flush=True)
     page.evaluate("document.getElementById('connect').click()")
     try:
