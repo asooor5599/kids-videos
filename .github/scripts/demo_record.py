@@ -46,19 +46,19 @@ with sync_playwright() as p:
     cap(page, 'The TikTok account is connected with Login Kit — user.info.basic shows the display name and avatar to confirm the right account', 5)
 
     cap(page, 'Step 2: "Connect TikTok account" opens TikTok\'s official authorization page (Login Kit)', 3)
-    with ctx.expect_page() as pop:
-        page.click('#connect')
-    auth = pop.value
+    page.evaluate("window.open = (u) => { location.href = u; }")
+    page.click('#connect')
     try:
-        auth.wait_for_load_state('networkidle', timeout=30000)
+        page.wait_for_url('**tiktok.com/**', timeout=30000)
+        page.wait_for_load_state('networkidle', timeout=30000)
     except Exception:  # noqa: BLE001
         pass
-    cap(auth, 'TikTok Login Kit consent screen — scopes requested: user.info.basic and video.upload. Redirect URI: n8-yso.site/webhook/tiktok-callback', 6)
-    cap(auth, 'After the owner approves, TikTok redirects back and the panel stores the token on the owner\'s private server', 4.5)
-    auth.close()
-    page.bring_to_front()
-    time.sleep(1)
-
+    time.sleep(1.5)
+    cap(page, 'TikTok Login Kit consent screen — scopes requested: user.info.basic and video.upload. Redirect URI: n8-yso.site/webhook/tiktok-callback', 6)
+    cap(page, 'After the owner approves, TikTok redirects back and the panel stores the token on the owner\'s private server', 4.5)
+    page.goto(PANEL, wait_until='networkidle')
+    page.wait_for_selector('#app:not(.hide)', timeout=30000)
+    time.sleep(1.2)
     cap(page, 'Settings: publishing method = upload to the TikTok inbox as a draft (Direct Post is not used)', 4)
     slow_scroll(page, 520)
     cap(page, 'Step 3: when a new short is ready (here we send one manually), the app uploads the file with the Content Posting API', 3.5)
@@ -78,4 +78,5 @@ with sync_playwright() as p:
     ctx.close()
     br.close()
 vids = [f for f in os.listdir(OUT) if f.endswith('.webm')]
+assert len(vids) == 1, vids
 print('videos', vids)
