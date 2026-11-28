@@ -47,7 +47,7 @@ with sync_playwright() as p:
 
     cap(page, 'Step 2: "Connect TikTok account" opens TikTok\'s official authorization page (Login Kit)', 3)
     page.evaluate("window.open = (u) => { location.href = u; }")
-    page.click('#connect')
+    page.click('#connect', no_wait_after=True)
     try:
         page.wait_for_url('**tiktok.com/**', timeout=30000)
         page.wait_for_load_state('networkidle', timeout=30000)
