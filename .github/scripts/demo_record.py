@@ -47,7 +47,8 @@ with sync_playwright() as p:
 
     cap(page, 'Step 2: "Connect TikTok account" opens TikTok\'s official authorization page (Login Kit)', 3)
     page.evaluate("window.open = (u) => { location.href = u; }")
-    page.click('#connect', no_wait_after=True)
+    print('connect visible:', page.is_visible('#connect'), page.evaluate("(() => { const b = document.getElementById('connect').getBoundingClientRect(); return [b.x, b.y, b.width, b.height, document.getElementById('connect').className]; })()"), flush=True)
+    page.evaluate("document.getElementById('connect').click()")
     try:
         page.wait_for_url('**tiktok.com/**', timeout=30000)
         page.wait_for_load_state('networkidle', timeout=30000)
